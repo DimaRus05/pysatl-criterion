@@ -27,21 +27,21 @@ from pysatl_criterion.statistics.student import (
 @pytest.fixture
 def t_sample_df3():
     """Sample from t-distribution with df=3."""
-    np.random.seed(42)
+    np.random.default_rng(42)
     return np.random.standard_t(df=3, size=50)
 
 
 @pytest.fixture
 def t_sample_df5():
     """Sample from t-distribution with df=5."""
-    np.random.seed(42)
+    np.random.default_rng(42)
     return np.random.standard_t(df=5, size=50)
 
 
 @pytest.fixture
 def normal_sample():
     """Sample from normal distribution."""
-    np.random.seed(42)
+    np.random.default_rng(42)
     return np.random.normal(0, 1, size=50)
 
 
@@ -112,7 +112,7 @@ class TestKolmogorovSmirnovStudent:
         result_greater = stat_greater.execute_statistic(data)
 
         # Two-sided should be >= both one-sided
-        assert result_two >= result_less or result_two >= result_greater
+        assert result_two >= result_less and result_two >= result_greater
 
 
 # Tests for AndersonDarlingStudentGofStatistic
@@ -380,9 +380,9 @@ class TestStudentStatisticsIntegration:
 
     def test_power_against_normal(self):
         """Test that statistics detect non-t data."""
-        np.random.seed(42)
-        normal_data = np.random.normal(0, 1, size=100)
-        t_data = np.random.standard_t(df=3, size=100)
+        np.random.default_rng(42)
+        normal_data = np.random.normal(0, 1, size=1000)
+        t_data = np.random.standard_t(df=3, size=1000)
 
         stat = KolmogorovSmirnovStudentGofStatistic(df=3)
 
@@ -394,6 +394,8 @@ class TestStudentStatisticsIntegration:
         # because t(3) has heavier tails
         assert np.isfinite(result_t)
         assert np.isfinite(result_normal)
+        # because of big size of data it is deterministic
+        assert result_t < result_normal
 
 
 # Edge case tests
@@ -409,7 +411,7 @@ class TestStudentStatisticsEdgeCases:
 
     def test_large_df(self):
         """Test statistics with large degrees of freedom (approaches normal)."""
-        np.random.seed(42)
+        np.random.default_rng(42)
         data = np.random.standard_t(df=100, size=50)
         stat = KolmogorovSmirnovStudentGofStatistic(df=100)
         result = stat.execute_statistic(data)
@@ -418,7 +420,7 @@ class TestStudentStatisticsEdgeCases:
 
     def test_df_equals_one(self):
         """Test statistics with df=1 (Cauchy distribution)."""
-        np.random.seed(42)
+        np.random.default_rng(42)
         data = np.random.standard_cauchy(size=50)
         stat = KolmogorovSmirnovStudentGofStatistic(df=1)
         result = stat.execute_statistic(data)

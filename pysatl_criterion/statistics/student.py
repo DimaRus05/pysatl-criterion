@@ -54,7 +54,6 @@ class AbstractStudentGofStatistic(AbstractGoodnessOfFitStatistic, ABC):
     Notes
     -----
     The Student's t-distribution with df degrees of freedom has PDF:
-
     .. math::
 
         f(x; \\nu) = \\frac{\\Gamma((\\nu+1)/2)}{\\sqrt{\\nu\\pi}\\Gamma(\\nu/2)}
@@ -290,7 +289,7 @@ class AndersonDarlingStudentGofStatistic(AbstractStudentGofStatistic, ADStatisti
         standardized = (y - self.loc) / self.scale
         logcdf = scipy_stats.t.logcdf(standardized, self.df)
         logsf = scipy_stats.t.logsf(standardized, self.df)
-        return ADStatistic.execute_statistic(self, rvs, log_cdf=logcdf, log_sf=logsf)
+        return ADStatistic.execute_statistic(self, y, log_cdf=logcdf, log_sf=logsf)
 
 
 class CramerVonMisesStudentGofStatistic(AbstractStudentGofStatistic, CrammerVonMisesStatistic):
@@ -795,6 +794,11 @@ class LillieforsStudentGofStatistic(AbstractStudentGofStatistic, KSStatistic):
         float
             The Lilliefors test statistic value.
 
+        Raises
+        ------
+        ValueError
+            If the sample standard deviation is zero.
+
         Examples
         --------
         >>> import numpy as np
@@ -807,11 +811,12 @@ class LillieforsStudentGofStatistic(AbstractStudentGofStatistic, KSStatistic):
         # Estimate location and scale from data
         loc = np.mean(x)
         scale = np.std(x, ddof=1)
+        if scale == 0:
+            raise ValueError("Sample standard deviation is zero; Lilliefors undefined")
         # Standardize
         z = (x - loc) / scale
-        cdf_vals = scipy_stats.t.cdf(np.sort(z), self.df)
-        return KSStatistic.execute_statistic(self, rvs, cdf_vals)
-
+        cdf_vals = scipy_stats.t.cdf(z, self.df)
+        return KSStatistic.execute_statistic(self, z, cdf_vals)
 
 class ChiSquareStudentGofStatistic(AbstractStudentGofStatistic):
     """
